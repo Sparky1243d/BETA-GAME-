@@ -1,0 +1,1472 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Empor Tycoon</title>
+  <meta name="viewport" content="width=1024">
+  <link href="https://fonts.googleapis.com/css?family=Inter:700,500,400" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #181a20;
+      --panel: #23252d;
+      --header: #121317;
+      --yellow: #ffd600;
+      --yellow-soft: #ffe066;
+      --purple: #b3aaff;
+      --green: #37ff7e;
+      --blue: #80dbff;
+      --red: #ff3333;
+      --pink: #ff80c7;
+      --card-bg: #23252d;
+      --border: #23252d;
+      --accent: #ffd600;
+      --font: 'Inter', 'Segoe UI', Arial, sans-serif;
+      --notify-bg: #24283a;
+      --notify-success: #37ff7e;
+      --notify-error: #ff3333;
+      --notify-info: #ffd600;
+      --spark-up: #37ff7e;
+      --spark-down: #ff3333;
+      --spark-flat: #ffd600;
+    }
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: var(--font);
+      margin: 0;
+      padding: 0;
+      min-width: 100vw;
+    }
+    header {
+      background: var(--header);
+      padding: 32px 0 16px 0;
+      text-align: center;
+      border-bottom: 2px solid var(--panel);
+    }
+    .game-title {
+      font-size: 2.5em;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: 2px;
+      margin-bottom: 0.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .game-title .crown {
+      font-size: 1.2em;
+      margin-right: 8px;
+    }
+    .subtitle {
+      color: #c8c8c8;
+      font-size: 1.2em;
+      margin-bottom: 0.6em;
+    }
+    .exp-bar-bg {
+      background: var(--panel);
+      border-radius: 8px;
+      width: 60vw;
+      margin: 12px auto 0 auto;
+      height: 12px;
+      overflow: hidden;
+    }
+    .exp-bar-fill {
+      background: linear-gradient(90deg,var(--yellow),var(--yellow-soft),var(--yellow));
+      height: 12px;
+      width: 40%;
+      border-radius: 8px 0 0 8px;
+      transition: width .5s;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 28px auto 8px auto;
+      flex-wrap: wrap;
+      width: 80vw;
+    }
+    .top-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 18px 32px;
+      min-width: 160px;
+      box-shadow: 0 2px 10px #0004;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 8px;
+      border: 2px solid var(--border);
+    }
+    .top-card .label {
+      color: #b4b4b4;
+      font-size: 1em;
+      margin-bottom: 6px;
+    }
+    .top-card .value {
+      font-size: 1.55em;
+      font-weight: 700;
+    }
+    .top-card.balance .value { color: var(--yellow); }
+    .top-card.premium .value { color: var(--blue); }
+    .top-card.energy .value { color: var(--green); }
+    .top-card.earned .value { color: var(--yellow-soft); }
+    .top-card.click .value { color: var(--purple); }
+    .top-card.passive .value { color: var(--green); }
+    .top-card.playtime .value { color: #b4b4b4; }
+    .top-card.workers .value { color: #fff; }
+    .top-card.buildings .value { color: #fff; }
+    .top-card .growth { font-size: 0.95em; color: var(--green); margin-left: 5px; }
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 38px;
+      margin-top: 18px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      font-size: 1.1em;
+    }
+    .nav-tab {
+      padding: 10px 28px;
+      background: var(--panel);
+      border-radius: 7px;
+      color: #e0e0e0;
+      cursor: pointer;
+      border: 2px solid transparent;
+      font-weight: 500;
+      transition: background .2s, color .2s, border .2s;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .nav-tab.active, .nav-tab:hover {
+      background: #33354a;
+      color: var(--yellow);
+      border: 2px solid var(--yellow);
+    }
+    .section {
+      margin: 0 auto;
+      width: 70vw;
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 30px 36px 18px 36px;
+      min-height: 330px;
+      box-shadow: 0 2px 18px #0007;
+      margin-bottom: 32px;
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .clicker-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 34px 0 0 0;
+    }
+    .money-btn {
+      background: radial-gradient(circle at 60% 30%, var(--yellow) 85%, var(--yellow-soft) 100%);
+      border: none;
+      border-radius: 50%;
+      width: 160px;
+      height: 160px;
+      box-shadow: 0 6px 32px #ffd60044;
+      font-size: 3em;
+      color: #181a20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: box-shadow .2s, transform .1s;
+      margin-bottom: 16px;
+      margin-top: 12px;
+    }
+    .money-btn:active {
+      box-shadow: 0 2px 16px #ffd60099;
+      transform: scale(0.97);
+    }
+    .info-text {
+      color: #b4b4b4;
+      font-size: 1.2em;
+      margin-bottom: 12px;
+      margin-top: 12px;
+    }
+    .save-btn, .prestige-btn {
+      background: var(--yellow);
+      color: #181a20;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 22px;
+      font-size: 1.08em;
+      font-weight: 600;
+      margin-left: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background .2s;
+    }
+    .prestige-btn {
+      background: var(--panel);
+      color: var(--yellow);
+      border: 2px solid var(--yellow);
+    }
+    .save-btn:hover, .prestige-btn:hover {
+      background: var(--yellow-soft);
+    }
+    .card-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+    }
+    .sub-card {
+      background: #24283a;
+      border-radius: 14px;
+      padding: 18px 24px;
+      min-width: 220px;
+      box-shadow: 0 2px 10px #0002;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      border: 1.5px solid #23252d;
+      color: #fff;
+      font-size: 1.08em;
+    }
+    .sub-card .label {
+      color: #b4b4b4;
+      font-size: .95em;
+      margin-bottom: 6px;
+    }
+    .sub-card .value {
+      font-size: 1.25em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    /* Buildings/Workers */
+    .building-list, .worker-list {
+      margin: 10px 0 0 8px;
+      padding: 0;
+      list-style: none;
+      font-size: 1.09em;
+      color: #e0e0e0;
+    }
+    .building-list li, .worker-list li {
+      margin-bottom: 12px;
+      background: #24283a;
+      padding: 16px 20px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid #23252d;
+      transition: box-shadow .2s;
+    }
+    .buy-btn, .upgrade-btn {
+      background: var(--green);
+      color: #181a20;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 10px;
+      transition: background .2s;
+    }
+    .buy-btn:disabled, .upgrade-btn:disabled {
+      background: #ccc;
+      color: #888;
+      cursor: not-allowed;
+    }
+    /* Casino */
+    .casino-header {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+    .casino-header .casino-title {
+      font-size: 2em;
+      color: var(--yellow);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .casino-header .casino-balance {
+      font-size: 1.15em;
+      background: #24283a;
+      color: var(--yellow);
+      border-radius: 8px;
+      padding: 8px 22px;
+      margin-left: 24px;
+      font-weight: 700;
+      border: 1.5px solid #23252d;
+    }
+    .casino-games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 28px;
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+    .casino-game-card {
+      background: #24283a;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 2px 10px #0003;
+      color: #fff;
+      font-size: 1.08em;
+      border: 2px solid #23252d;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
+      transition: border .2s;
+      min-height: 170px;
+    }
+    .casino-game-card.active, .casino-game-card:hover {
+      border: 2px solid var(--yellow);
+      background: #2c3046;
+    }
+    .casino-game-title {
+      font-weight: 700;
+      font-size: 1.15em;
+      color: var(--yellow);
+      margin-bottom: 6px;
+    }
+    .casino-game-desc {
+      font-size: .98em;
+      color: #b4b4b4;
+      margin-bottom: 11px;
+    }
+    .casino-bet-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .casino-bet-inp {
+      width: 80px;
+      background: #181a20;
+      color: var(--yellow);
+      border: 1.5px solid var(--yellow);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 1em;
+      font-weight: 600;
+      margin-right: 5px;
+    }
+    .casino-play-btn {
+      background: var(--yellow);
+      color: #181a20;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 18px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 7px;
+      transition: background .2s;
+    }
+    .casino-result {
+      font-size: 1.05em;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-top: 8px;
+    }
+    .casino-side-items {
+      margin-top: 14px;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .casino-side-btn {
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: .97em;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 4px;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 8px #ff80c740;
+      transition: background .2s;
+    }
+    .casino-side-btn:disabled {
+      background: #ccc;
+      color: #888;
+      cursor: not-allowed;
+    }
+    /* Small Items */
+    .small-item-list {
+      margin: 10px 0 0 8px;
+      padding: 0;
+      list-style: none;
+      font-size: 1.09em;
+      color: #e0e0e0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+    .small-item-list li {
+      background: #24283a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid #23252d;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      position: relative;
+      min-height: 70px;
+    }
+    .small-item-title {
+      font-size: 1em;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-bottom: 3px;
+    }
+    .small-item-desc {
+      color: #b4b4b4;
+      font-size: 0.96em;
+      margin-bottom: 3px;
+    }
+    .small-item-buy-btn {
+      margin-top: 6px;
+      background: var(--green);
+      color: #181a20;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: .97em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    /* Progress, Upgrades */
+    .progress-card, .upgrade-card {
+      background: #24283a;
+      border-radius: 14px;
+      padding: 18px 24px;
+      min-width: 280px;
+      box-shadow: 0 2px 10px #0002;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      border: 1.5px solid #23252d;
+      color: #fff;
+      font-size: 1.08em;
+      margin-right: 18px;
+    }
+    .upgrade-btn2 {
+      background: var(--yellow);
+      color: #181a20;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background .2s;
+    }
+    /* Notification Panel */
+    .notify-panel {
+      position: fixed;
+      top: 48px;
+      right: 32px;
+      min-width: 280px;
+      max-width: 340px;
+      z-index: 999;
+      background: var(--notify-bg);
+      color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px #0008;
+      padding: 18px 28px;
+      font-size: 1.13em;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      border: 2px solid var(--yellow);
+      transition: border-color .2s,box-shadow .3s;
+    }
+    .notify-panel.success { border-color: var(--notify-success); color: var(--notify-success);}
+    .notify-panel.error { border-color: var(--notify-error); color: var(--notify-error);}
+    .notify-panel.info { border-color: var(--notify-info); color: var(--notify-info);}
+    /* Sparkline for stocks */
+    .sparkline {
+      display: inline-block;
+      vertical-align: middle;
+      height: 28px;
+      width: 90px;
+    }
+    @media (max-width: 1200px) {
+      .section, .exp-bar-bg, .top-bar { width: 98vw; }
+      .stock-cards { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .section, .exp-bar-bg, .top-bar { width: 100vw; padding: 0 2vw; }
+      .section { min-height: 200px; }
+      .nav-tabs { gap: 8px; flex-wrap: wrap; }
+      .top-bar { gap: 6px; }
+      .card-list { flex-direction: column; gap: 10px; }
+      .stock-cards { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+      .casino-games-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+      .notify-panel { right: 6vw; }
+      .small-item-list { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="game-title"><span class="crown">👑</span> Empor Tycoon</div>
+    <div class="subtitle">Level <span id="level">2</span> Empire Builder &nbsp; | &nbsp; <span id="prestige">0 Prestige</span> &nbsp; | &nbsp; <span id="points">0 Points</span></div>
+    <div class="exp-bar-bg">
+      <div class="exp-bar-fill" id="exp-bar" style="width:40%;"></div>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="save-btn" onclick="saveGame()">Save Game</button>
+      <button class="prestige-btn" onclick="prestige()">Prestige</button>
+      <span style="color:#b4b4b4;font-size:.95em;margin-left:12px;">Exp: <span id="exp">61</span>/<span id="expMax">110</span></span>
+    </div>
+  </header>
+  <div class="top-bar">
+    <div class="top-card balance">
+      <span class="label">Current Balance</span>
+      <span class="value" id="balance">$333</span> <span class="growth" id="growth">0.0%</span>
+    </div>
+    <div class="top-card premium">
+      <span class="label">Premium Currency</span>
+      <span class="value" id="premium">💎 0</span>
+    </div>
+    <div class="top-card energy">
+      <span class="label">Energy</span>
+      <span class="value" id="energy">100</span>
+    </div>
+    <div class="top-card passive">
+      <span class="label">Passive Income</span>
+      <span class="value" id="passive">$0/min</span>
+    </div>
+    <div class="top-card buildings">
+      <span class="label">Buildings</span>
+      <span class="value" id="buildings">0</span>
+    </div>
+    <div class="top-card workers">
+      <span class="label">Workers</span>
+      <span class="value" id="workers">0</span>
+    </div>
+    <div class="top-card earned">
+      <span class="label">Total Earned</span>
+      <span class="value" id="totalEarned">$333</span>
+    </div>
+    <div class="top-card click">
+      <span class="label">Click Power</span>
+      <span class="value" id="clickPower">$3</span>
+    </div>
+    <div class="top-card playtime">
+      <span class="label">Playtime</span>
+      <span class="value" id="playtime">0h 00m 00s</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-tab="click"><span>⏣</span>Click</div>
+    <div class="nav-tab" data-tab="buildings"><span>🏢</span>Buildings</div>
+    <div class="nav-tab" data-tab="workers"><span>🧑‍💼</span>Workers</div>
+    <div class="nav-tab" data-tab="shops"><span>🛒</span>Shops</div>
+    <div class="nav-tab" data-tab="activities"><span>🎟️</span>Activities</div>
+    <div class="nav-tab" data-tab="stocks"><span>📈</span>Stocks</div>
+    <div class="nav-tab" data-tab="casino"><span>🎰</span>Casino</div>
+    <div class="nav-tab" data-tab="smallitems"><span>🪴</span>Small Items</div>
+    <div class="nav-tab" data-tab="progress"><span>🏆</span>Progress</div>
+    <div class="nav-tab" data-tab="upgrades"><span>⚡</span>Upgrades</div>
+  </div>
+  <!-- Notification Panel -->
+  <div id="notifyPanel" class="notify-panel"></div>
+  <!-- Clicker Section -->
+  <div class="section active" id="section-click">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Money Generator</h2>
+    <div class="clicker-btn">
+      <button class="money-btn" onclick="moneyClick()" title="Click for money!">
+        <span>💰</span>
+      </button>
+      <div class="info-text">Click to earn money! Each click gives you <span id="clickPower2">$3</span>. Upgrade click power in the Upgrades tab.</div>
+      <div class="sub-card"><span class="label">Total Clicks</span><span class="value" id="totalClicks">0</span></div>
+    </div>
+  </div>
+  <!-- Buildings -->
+  <div class="section" id="section-buildings">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Your Buildings</h2>
+    <ul class="building-list" id="buildingsList"></ul>
+    <div style="margin-top:16px;">
+      <button class="buy-btn" onclick="buyBuilding('Merch Store')">Buy Merch Store ($10,000,000)</button>
+      <button class="buy-btn" onclick="buyBuilding('Casino Floor')">Buy Casino Floor ($50,000,000)</button>
+      <button class="buy-btn" onclick="buyBuilding('Hotel Tower')">Buy Hotel Tower ($200,000,000)</button>
+      <button class="buy-btn" onclick="buyBuilding('Mall Complex')">Buy Mall Complex ($500,000,000)</button>
+      <button class="buy-btn" onclick="buyBuilding('Luxury Plaza')">Buy Luxury Plaza ($2,000,000,000)</button>
+      <span style="color:#b4b4b4;font-size:1em;">Buildings generate large passive income. Upgrade for higher $/min.</span>
+    </div>
+  </div>
+  <!-- Workers -->
+  <div class="section" id="section-workers">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Hire Workers</h2>
+    <ul class="worker-list" id="workersList"></ul>
+    <div style="margin-top:16px;">
+      <button class="buy-btn" onclick="hireWorker('Dealer')">Hire Dealer ($2,000,000)</button>
+      <button class="buy-btn" onclick="hireWorker('Hostess')">Hire Hostess ($2,500,000)</button>
+      <button class="buy-btn" onclick="hireWorker('Security')">Hire Security ($3,500,000)</button>
+      <button class="buy-btn" onclick="hireWorker('Janitor')">Hire Janitor ($1,200,000)</button>
+      <button class="buy-btn" onclick="hireWorker('Manager')">Hire Manager ($4,500,000)</button>
+      <span style="color:#b4b4b4;font-size:1em;">Workers boost passive income and casino efficiency. Upgrade for more bonuses.</span>
+    </div>
+  </div>
+  <!-- Shops -->
+  <div class="section" id="section-shops">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Shops</h2>
+    <ul class="shop-list" id="shopList"></ul>
+    <div style="margin-top:12px;color:#b4b4b4;">
+      Shops generate extra income and attract more customers! Buy and upgrade different types for more profit.
+    </div>
+  </div>
+  <!-- Activities -->
+  <div class="section" id="section-activities">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Activities & Events</h2>
+    <ul class="activity-list" id="activityList"></ul>
+    <div style="margin-top:12px;color:#b4b4b4;">
+      Host events, run arcades, and more! Activities boost visitor counts and revenue.
+    </div>
+  </div>
+  <!-- Stocks -->
+  <div class="section" id="section-stocks">
+    <div class="stocks-header">
+      <span class="stocks-title">Stock Market</span>
+      <div class="stocks-tabs">
+        <div class="stocks-tab active" data-stocktab="all" onclick="showStockTab('all')">All Stocks</div>
+        <div class="stocks-tab" data-stocktab="portfolio" onclick="showStockTab('portfolio')">My Portfolio</div>
+      </div>
+    </div>
+    <div class="stock-cards" id="stockCards"></div>
+  </div>
+  <!-- Casino -->
+  <div class="section" id="section-casino">
+    <div class="casino-header">
+      <span class="casino-title">Casino Games</span>
+      <span class="casino-balance">Your Casino Funds: <span id="casinoFunds">$333</span></span>
+    </div>
+    <div class="casino-games-grid" id="casinoGamesGrid"></div>
+    <div class="casino-result" id="casinoResult"></div>
+  </div>
+  <!-- Small Items -->
+  <div class="section" id="section-smallitems">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Small Items & Decor</h2>
+    <ul class="small-item-list" id="smallItemList"></ul>
+    <div style="margin-top:12px;color:#b4b4b4;">
+      Buy snacks, drinks, decor, collectibles, and more—boost luck, happiness, casino vibe, and visitor count!
+    </div>
+  </div>
+  <!-- Progress -->
+  <div class="section" id="section-progress">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Progress & Achievements</h2>
+    <div class="card-list">
+      <div class="progress-card"><span class="label">Total Prestige</span><span class="value" id="prestigeStat">0</span></div>
+      <div class="progress-card"><span class="label">Total Points</span><span class="value" id="pointsStat">0</span></div>
+      <div class="progress-card"><span class="label">Total Time Played</span><span class="value" id="playtimeStat">0h 00m 00s</span></div>
+      <div class="progress-card"><span class="label">Total Earned</span><span class="value" id="totalEarnedStat">$333</span></div>
+      <div class="progress-card"><span class="label">Total Clicks</span><span class="value" id="totalClicksStat">0</span></div>
+      <div class="progress-card"><span class="label">Buildings Owned</span><span class="value" id="buildingsStat">0</span></div>
+      <div class="progress-card"><span class="label">Workers Hired</span><span class="value" id="workersStat">0</span></div>
+      <div class="progress-card"><span class="label">Shops Owned</span><span class="value" id="shopsStat">0</span></div>
+      <div class="progress-card"><span class="label">Activities Hosted</span><span class="value" id="activitiesStat">0</span></div>
+      <div class="progress-card"><span class="label">Small Items Bought</span><span class="value" id="smallItemsStat">0</span></div>
+    </div>
+  </div>
+  <!-- Upgrades -->
+  <div class="section" id="section-upgrades">
+    <h2 style="color:var(--yellow);margin-bottom:14px;">Upgrades</h2>
+    <div class="card-list">
+      <div class="upgrade-card">
+        <span>Upgrade Click Power (Current: $<span id="clickPower3">3</span>)</span>
+        <button class="upgrade-btn2" onclick="upgradeClick()" id="upgradeClickBtn"></button>
+      </div>
+      <div class="upgrade-card">
+        <span>Upgrade Passive Income (All buildings +10%)</span>
+        <button class="upgrade-btn2" onclick="upgradePassive()" id="upgradePassiveBtn"></button>
+      </div>
+      <div class="upgrade-card">
+        <span>Upgrade Worker Efficiency (+20%)</span>
+        <button class="upgrade-btn2" onclick="upgradeWorkers()" id="upgradeWorkersBtn"></button>
+      </div>
+      <div class="upgrade-card">
+        <span>Unlock AFK Booster (Earn 2x offline)</span>
+        <button class="upgrade-btn2" onclick="unlockAFK()" id="afkBtn"></button>
+      </div>
+      <div class="upgrade-card">
+        <span>Upgrade Casino Luck (+2% win chance)</span>
+        <button class="upgrade-btn2" onclick="upgradeCasinoLuck()" id="upgradeCasinoLuckBtn"></button>
+      </div>
+      <div class="upgrade-card">
+        <span>Upgrade Stock Insights (See volatility, get alerts)</span>
+        <button class="upgrade-btn2" onclick="upgradeStockInsights()" id="upgradeStockInsightsBtn"></button>
+      </div>
+    </div>
+    <span style="color:#b4b4b4;font-size:1em;">Upgrades get pricier as you level up—start small, scale big!</span>
+  </div>
+  <script>
+    // Game State
+    let balance = 333;
+    let clickPower = 3;
+    let clickUpgradeCost = 5000; // starts cheap, scales
+    let clickUpgradeLevel = 0;
+    let passiveIncome = 0;
+    let passiveUpgradeLevel = 0;
+    let passiveUpgradeCost = 25000;
+    let workersUpgradeLevel = 0;
+    let workersUpgradeCost = 40000;
+    let afkUnlocked = false;
+    let afkUnlockCost = 80000;
+    let afkMultiplier = 1;
+    let casinoLuckLevel = 0;
+    let casinoLuckCost = 20000;
+    let stockInsightsLevel = 0;
+    let stockInsightsCost = 18000;
+    let buildings = [];
+    let workers = [];
+    let shops = [];
+    let activities = [];
+    let smallItems = [];
+    let premium = 0;
+    let energy = 100;
+    let totalEarned = 333;
+    let exp = 61;
+    let expMax = 110;
+    let prestigePoints = 0;
+    let playtimeSeconds = 0;
+    let level = 2;
+    let totalClicks = 0;
+    let casinoFunds = balance;
+    // Shops Data
+    const shopTypes = [
+      {type:'Clothing Store',cost:50000,income:3000,desc:'Sell luxury clothes and accessories.'},
+      {type:'Electronics Store',cost:150000,income:6000,desc:'Offer latest gadgets and tech.'},
+      {type:'Luxury Boutique',cost:400000,income:18000,desc:'High-end jewelry and fashion.'},
+      {type:'Food Court',cost:75000,income:4200,desc:'Multiple cuisine options for guests.'},
+      {type:'Arcade Center',cost:300000,income:9500,desc:'Fun games for all ages.'},
+      {type:'Supermarket',cost:600000,income:20000,desc:'One-stop shopping for everyone.'},
+      {type:'Cinema',cost:750000,income:32000,desc:'Blockbuster movies and premieres.'},
+      {type:'Gift Shop',cost:25000,income:1800,desc:'Souvenirs and special items.'},
+      {type:'Coffee Bar',cost:40000,income:2500,desc:'Premium coffee and pastries.'},
+      {type:'Spa & Wellness',cost:350000,income:12000,desc:'Relaxation and health services.'}
+    ];
+    // Activities Data
+    const activityTypes = [
+      {type:'Live Concert',cost:150000,revenue:32000,desc:'Host famous artists for huge crowds.'},
+      {type:'Fashion Show',cost:100000,revenue:21000,desc:'Showcase top designers and brands.'},
+      {type:'Arcade Tournament',cost:50000,revenue:11000,desc:'Competitive gaming event.'},
+      {type:'Charity Gala',cost:250000,revenue:38000,desc:'Luxury event for good causes.'},
+      {type:'Food Festival',cost:120000,revenue:28000,desc:'All kinds of food and drinks.'},
+      {type:'High Roller Night',cost:500000,revenue:85000,desc:'VIP guests and huge bets.'},
+      {type:'Holiday Parade',cost:180000,revenue:41000,desc:'Special themed celebration.'},
+      {type:'Tech Expo',cost:220000,revenue:56000,desc:'Latest gadgets and innovation.'}
+    ];
+    // Small Items
+    const smallItemTypes = [
+      {type:'Neon Sign',cost:3500,desc:'Brighten up your casino. +1% casino luck.'},
+      {type:'Slot Machine Skin',cost:1200,desc:'Make slots look cool. +1% slots payout.'},
+      {type:'Fancy Chair',cost:850,desc:'Comfy seat for guests. +1 guest happiness.'},
+      {type:'Snack Bar',cost:2100,desc:'Snacks for everyone. +2% visitor count.'},
+      {type:'Lucky Plant',cost:2700,desc:'Brings luck to gamblers. +1% casino luck.'},
+      {type:'Golden Coin',cost:900,desc:'Collectible coin. +1 prestige.'},
+      {type:'VIP Wristband',cost:6500,desc:'VIP access. +2% shop sales.'},
+      {type:'Arcade Token',cost:400,desc:'Extra plays in arcade.'},
+      {type:'Mini Statue',cost:5500,desc:'Rare decor. +2% casino luck.'},
+      {type:'Coffee Mug',cost:320,desc:'Boost workers energy.'}
+    ];
+    // Stocks (price, history)
+    let stocks = [
+      {icon:'💻',sector:'Tech',ticker:'EMPT',name:'Empire Technologies',price:189.35,history:[189.35],change:0,changePct:0,vol:'12.5M',div:'2.8%',desc:'AI-powered hardware leader',qty:0},
+      {icon:'🏦',sector:'Finance',ticker:'GLDB',name:'Golden Bank Corp',price:153.92,history:[153.92],change:0,changePct:0,vol:'21.8M',div:'3.2%',desc:'Global bank & loans',qty:0},
+      {icon:'🏬',sector:'Retail',ticker:'SHOP',name:'ShopMart',price:279.63,history:[279.63],change:0,changePct:0,vol:'33.2M',div:'1.5%',desc:'Mega stores worldwide',qty:0},
+      {icon:'🚗',sector:'Auto',ticker:'CARX',name:'CarX Motors',price:412.21,history:[412.21],change:0,changePct:0,vol:'10.7M',div:'2.1%',desc:'Luxury vehicles',qty:0},
+      {icon:'🍔',sector:'Food',ticker:'FOOD',name:'Foodies',price:144.10,history:[144.10],change:0,changePct:0,vol:'22.0M',div:'1.9%',desc:'Fast-food chain',qty:0},
+      {icon:'💡',sector:'Utilities',ticker:'UTIL',name:'UtilityPro',price:367.44,history:[367.44],change:0,changePct:0,vol:'22.3M',div:'4.1%',desc:'Power and water',qty:0},
+      {icon:'🎮',sector:'Gaming',ticker:'GAME',name:'GameHub',price:298.77,history:[298.77],change:0,changePct:0,vol:'11.3M',div:'2.7%',desc:'Online games and apps',qty:0},
+      {icon:'🏨',sector:'Hospitality',ticker:'HOTL',name:'HotelX',price:255.23,history:[255.23],change:0,changePct:0,vol:'11.6M',div:'2.2%',desc:'Luxury resorts',qty:0}
+    ];
+    let stockTab = 'all';
+    // Casino Games
+    let casinoGames = [
+      {
+        key:'slots',
+        title:'Luxury Slots',
+        desc:'Spin the reels. Chance for huge wins!',
+        bet:1000,
+        sideItems:['Buy Drink','Buy Chips'],
+        play: function(bet,side) {
+          let luck = 0.15 + casinoLuckLevel*0.02;
+          let win = Math.random() < luck;
+          let payout = win ? bet*15 : 0;
+          return win?{win:true,amount:payout,message:`Jackpot! Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:'No win. Try again.'};
+        }
+      },
+      {
+        key:'roulette',
+        title:'Roulette',
+        desc:'Pick Red or Black. 1:1 payout!',
+        bet:2500,
+        sideItems:['Buy Drink','Buy Chips'],
+        play: function(bet,side) {
+          let win = Math.random()<0.5 + casinoLuckLevel*0.02;
+          let payout = win ? bet*2 : 0;
+          return win?{win:true,amount:payout,message:`You won $${payout.toLocaleString()} on ${side}!`}:{win:false,amount:0,message:`Lost on ${side}.`};
+        }
+      },
+      {
+        key:'blackjack',
+        title:'Blackjack',
+        desc:'Beat the dealer! 1.5x payout',
+        bet:7000,
+        sideItems:['Buy Drink','Buy Chips','Buy Card'],
+        play: function(bet,side) {
+          let player = Math.floor(Math.random()*8)+15 + casinoLuckLevel;
+          let dealer = Math.floor(Math.random()*7)+15;
+          let win = player>dealer && player<=21;
+          let payout = win ? Math.floor(bet*1.5) : 0;
+          return win?{win:true,amount:payout,message:`Your ${player} beats dealer ${dealer}. Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:`Dealer ${dealer} wins. You had ${player}`};
+        }
+      },
+      {
+        key:'keno',
+        title:'Keno',
+        desc:'Pick a number (1-10). Match for big wins!',
+        bet:3200,
+        sideItems:['Buy Ticket'],
+        play: function(bet,side) {
+          let pick = parseInt(side)||1;
+          let draw = Math.floor(Math.random()*10)+1;
+          let win = pick===draw;
+          let payout = win ? bet*20 : 0;
+          return win?{win:true,amount:payout,message:`Picked ${pick}, drawn ${draw}. Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:`Picked ${pick}, drawn ${draw}. No win.`};
+        }
+      },
+      {
+        key:'craps',
+        title:'Craps',
+        desc:'Roll the dice. Win on 7 or 11!',
+        bet:1800,
+        sideItems:['Buy Drink'],
+        play: function(bet,side) {
+          let dice = Math.floor(Math.random()*6)+1 + Math.floor(Math.random()*6)+1;
+          let win = dice===7||dice===11;
+          let payout = win ? bet*12 : 0;
+          return win?{win:true,amount:payout,message:`Rolled ${dice}! Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:`Rolled ${dice}. No win.`};
+        }
+      },
+      {
+        key:'wheel',
+        title:'Wheel of Fortune',
+        desc:'Spin for big multipliers!',
+        bet:4000,
+        sideItems:['Buy Ticket'],
+        play: function(bet,side) {
+          let multi = [0,0,2,0,0,5,0,10,0,0,0,0,20];
+          let spin = Math.floor(Math.random()*multi.length);
+          let payout = bet*multi[spin];
+          return payout>0?{win:true,amount:payout,message:`Multiplier x${multi[spin]}! Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:'No win this spin.'};
+        }
+      },
+      {
+        key:'slotsvip',
+        title:'VIP Slots',
+        desc:'High roller slots. Massive payouts!',
+        bet:15000,
+        sideItems:['Buy Drink','Buy Chips','Spin VIP'],
+        play: function(bet,side) {
+          let luck = 0.08 + casinoLuckLevel*0.02;
+          let win = Math.random()<luck;
+          let payout = win ? bet*30 : 0;
+          return win?{win:true,amount:payout,message:`VIP JACKPOT! Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:'No win.'};
+        }
+      },
+      {
+        key:'poker',
+        title:'Texas Poker',
+        desc:'Pick a card (1-13). Match for win!',
+        bet:9000,
+        sideItems:['Buy Card'],
+        play: function(bet,side) {
+          let pick = parseInt(side)||1;
+          let draw = Math.floor(Math.random()*13)+1;
+          let win = pick===draw;
+          let payout = win ? bet*10 : 0;
+          return win?{win:true,amount:payout,message:`Picked ${pick}, drawn ${draw}. Won $${payout.toLocaleString()}`}:{win:false,amount:0,message:`Picked ${pick}, drawn ${draw}. No win.`};
+        }
+      },
+      {
+        key:'highroller',
+        title:'High Roller Table',
+        desc:'Bet huge, win huge! 1:1 payout.',
+        bet:25000,
+        sideItems:['Buy Drink','Buy Chips','VIP Access'],
+        play: function(bet,side) {
+          let win = Math.random()<0.44 + casinoLuckLevel*0.02;
+          let payout = win ? bet*2 : 0;
+          return win?{win:true,amount:payout,message:`High Roller win! $${payout.toLocaleString()}`}:{win:false,amount:0,message:'Lost! Try again.'};
+        }
+      }
+    ];
+    // UI
+    function updateUI() {
+      document.getElementById('balance').textContent = `$${balance.toLocaleString()}`;
+      document.getElementById('casinoFunds').textContent = `$${balance.toLocaleString()}`;
+      document.getElementById('premium').textContent = `💎 ${premium}`;
+      document.getElementById('energy').textContent = energy;
+      document.getElementById('passive').textContent = `$${passiveIncome.toLocaleString()}/min`;
+      document.getElementById('buildings').textContent = buildings.length;
+      document.getElementById('workers').textContent = workers.length;
+      document.getElementById('totalEarned').textContent = `$${totalEarned.toLocaleString()}`;
+      document.getElementById('clickPower').textContent = `$${clickPower.toLocaleString()}`;
+      document.getElementById('clickPower2').textContent = `$${clickPower.toLocaleString()}`;
+      document.getElementById('clickPower3').textContent = `${clickPower.toLocaleString()}`;
+      document.getElementById('playtime').textContent = formatPlaytime(playtimeSeconds);
+      document.getElementById('exp').textContent = exp;
+      document.getElementById('expMax').textContent = expMax;
+      document.getElementById('prestige').textContent = `${prestigePoints} Prestige`;
+      document.getElementById('points').textContent = `${prestigePoints} Points`;
+      document.getElementById('level').textContent = level;
+      document.getElementById('growth').textContent = `${((passiveIncome/333)*100).toFixed(1)}%`;
+      document.getElementById('exp-bar').style.width = `${(exp/expMax)*100}%`;
+      document.getElementById('totalClicks').textContent = totalClicks;
+      // Progress tab
+      document.getElementById('prestigeStat').textContent = prestigePoints;
+      document.getElementById('pointsStat').textContent = prestigePoints;
+      document.getElementById('playtimeStat').textContent = formatPlaytime(playtimeSeconds);
+      document.getElementById('totalEarnedStat').textContent = `$${totalEarned.toLocaleString()}`;
+      document.getElementById('totalClicksStat').textContent = totalClicks;
+      document.getElementById('buildingsStat').textContent = buildings.length;
+      document.getElementById('workersStat').textContent = workers.length;
+      document.getElementById('shopsStat').textContent = shops.length;
+      document.getElementById('activitiesStat').textContent = activities.length;
+      document.getElementById('smallItemsStat').textContent = smallItems.length;
+      // Buildings
+      let buildingsList = document.getElementById('buildingsList');
+      buildingsList.innerHTML = '';
+      buildings.forEach((b, i) => {
+        buildingsList.innerHTML += `<li>
+          <b>${b.type}</b> (Level ${b.level}) - $${b.income.toLocaleString()}/min 
+          <button class="upgrade-btn" onclick="upgradeBuilding(${i})">Upgrade ($${b.upgradeCost.toLocaleString()})</button>
+        </li>`;
+      });
+      // Workers
+      let workersList = document.getElementById('workersList');
+      workersList.innerHTML = '';
+      workers.forEach((w, i) => {
+        workersList.innerHTML += `<li>
+          <b>${w.type}</b> (Level ${w.level}) - Efficiency: $${w.efficiency.toLocaleString()}/min 
+          <button class="upgrade-btn" onclick="upgradeWorkerStat(${i})">Upgrade ($${w.upgradeCost.toLocaleString()})</button>
+        </li>`;
+      });
+      // Shops
+      let shopList = document.getElementById('shopList');
+      shopList.innerHTML = '';
+      shopTypes.forEach((s, i) => {
+        let owned = shops.filter(sh=>sh.type===s.type).length;
+        shopList.innerHTML += `<li>
+          <span class="shop-title">${s.type} ${owned>0?'(Owned: '+owned+')':''}</span>
+          <span class="shop-income">Income: $${s.income.toLocaleString()}/min</span>
+          <span class="shop-desc">${s.desc}</span>
+          <button class="shop-buy-btn" onclick="buyShop(${i})">Buy ($${s.cost.toLocaleString()})</button>
+        </li>`;
+      });
+      // Activities
+      let activityList = document.getElementById('activityList');
+      activityList.innerHTML = '';
+      activityTypes.forEach((a, i) => {
+        let hosted = activities.filter(ac=>ac.type===a.type).length;
+        activityList.innerHTML += `<li>
+          <span class="activity-title">${a.type} ${hosted>0?'(Hosted: '+hosted+')':''}</span>
+          <span class="activity-desc">${a.desc}</span>
+          <button class="activity-btn" onclick="hostActivity(${i})">Host ($${a.cost.toLocaleString()})</button>
+        </li>`;
+      });
+      // Small Items
+      let smallItemList = document.getElementById('smallItemList');
+      smallItemList.innerHTML = '';
+      smallItemTypes.forEach((it, i) => {
+        let owned = smallItems.filter(si=>si.type===it.type).length;
+        smallItemList.innerHTML += `<li>
+          <span class="small-item-title">${it.type} ${owned>0?'(Owned: '+owned+')':''}</span>
+          <span class="small-item-desc">${it.desc}</span>
+          <button class="small-item-buy-btn" onclick="buySmallItem(${i})">Buy ($${it.cost.toLocaleString()})</button>
+        </li>`;
+      });
+      // Stocks
+      renderStocks();
+      // Upgrades
+      document.getElementById('upgradeClickBtn').textContent = `Upgrade ($${clickUpgradeCost.toLocaleString()})`;
+      document.getElementById('upgradePassiveBtn').textContent = `Upgrade ($${passiveUpgradeCost.toLocaleString()})`;
+      document.getElementById('upgradeWorkersBtn').textContent = `Upgrade ($${workersUpgradeCost.toLocaleString()})`;
+      document.getElementById('afkBtn').textContent = afkUnlocked?'Unlocked':'Unlock ($'+afkUnlockCost.toLocaleString()+')';
+      document.getElementById('afkBtn').disabled = afkUnlocked;
+      document.getElementById('upgradeCasinoLuckBtn').textContent = `Upgrade ($${casinoLuckCost.toLocaleString()})`;
+      document.getElementById('upgradeStockInsightsBtn').textContent = `Upgrade ($${stockInsightsCost.toLocaleString()})`;
+      // Casino
+      renderCasino();
+    }
+    function formatPlaytime(sec) {
+      let h = Math.floor(sec/3600);
+      let m = Math.floor((sec%3600)/60);
+      let s = sec%60;
+      return `${h}h ${m.toString().padStart(2,'0')}m ${s.toString().padStart(2,'0')}s`;
+    }
+    function moneyClick() {
+      balance += clickPower;
+      totalEarned += clickPower;
+      energy = Math.max(energy - 1, 0);
+      exp = Math.min(exp + 2, expMax);
+      totalClicks++;
+      if (exp === expMax) {
+        level++;
+        exp = 0;
+      }
+      updateUI();
+    }
+    function buyBuilding(type) {
+      let map = {
+        'Merch Store': {cost:10000000, income:800000},
+        'Casino Floor': {cost:50000000, income:4000000},
+        'Hotel Tower': {cost:200000000, income:12000000},
+        'Mall Complex': {cost:500000000, income:32000000},
+        'Luxury Plaza': {cost:2000000000, income:150000000}
+      };
+      let dt = map[type];
+      if (balance >= dt.cost) {
+        balance -= dt.cost;
+        buildings.push({
+          type: type,
+          level: 1,
+          income: dt.income,
+          upgradeCost: Math.floor(dt.cost*1.7)
+        });
+        updatePassiveIncome();
+        exp = Math.min(exp + 6, expMax);
+        showNotify('Successfully bought '+type+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to buy '+type+'!', 'error');
+      }
+    }
+    function upgradeBuilding(i) {
+      let b = buildings[i];
+      if (balance >= b.upgradeCost) {
+        balance -= b.upgradeCost;
+        b.level++;
+        b.income = Math.floor(b.income*1.6);
+        b.upgradeCost = Math.floor(b.upgradeCost*1.8);
+        updatePassiveIncome();
+        exp = Math.min(exp + 4, expMax);
+        showNotify('Successfully upgraded '+b.type+' to level '+b.level+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade '+b.type+'!', 'error');
+      }
+    }
+    function hireWorker(type) {
+      let map = {
+        'Dealer': {cost:2000000, efficiency:260000},
+        'Hostess': {cost:2500000, efficiency:430000},
+        'Security': {cost:3500000, efficiency:920000},
+        'Janitor': {cost:1200000, efficiency:120000},
+        'Manager': {cost:4500000, efficiency:1800000}
+      };
+      let dt = map[type];
+      if (balance >= dt.cost) {
+        balance -= dt.cost;
+        workers.push({
+          type: type,
+          level: 1,
+          efficiency: dt.efficiency,
+          upgradeCost: Math.floor(dt.cost*1.7)
+        });
+        updatePassiveIncome();
+        exp = Math.min(exp + 8, expMax);
+        showNotify('Successfully hired '+type+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to hire '+type+'!', 'error');
+      }
+    }
+    function upgradeWorkerStat(i) {
+      let w = workers[i];
+      if (balance >= w.upgradeCost) {
+        balance -= w.upgradeCost;
+        w.level++;
+        w.efficiency = Math.floor(w.efficiency*1.45);
+        w.upgradeCost = Math.floor(w.upgradeCost*1.8);
+        updatePassiveIncome();
+        exp = Math.min(exp + 4, expMax);
+        showNotify('Successfully upgraded '+w.type+' to level '+w.level+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade '+w.type+'!', 'error');
+      }
+    }
+    function buyShop(i) {
+      let s = shopTypes[i];
+      if (balance >= s.cost) {
+        balance -= s.cost;
+        shops.push({...s,owned:true});
+        updatePassiveIncome();
+        exp = Math.min(exp + 4, expMax);
+        showNotify('Successfully bought '+s.type+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to buy '+s.type+'!', 'error');
+      }
+    }
+    function hostActivity(i) {
+      let a = activityTypes[i];
+      if (balance >= a.cost) {
+        balance -= a.cost;
+        activities.push({...a,hosted:true});
+        balance += a.revenue; // One-time event revenue
+        totalEarned += a.revenue;
+        exp = Math.min(exp + 6, expMax);
+        showNotify('Successfully hosted '+a.type+'! Earned $'+a.revenue.toLocaleString(), 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to host '+a.type+'!', 'error');
+      }
+    }
+    function buySmallItem(i) {
+      let it = smallItemTypes[i];
+      if (balance >= it.cost) {
+        balance -= it.cost;
+        smallItems.push({...it,owned:true});
+        exp = Math.min(exp + 2, expMax);
+        showNotify('Bought '+it.type+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to buy '+it.type+'!', 'error');
+      }
+    }
+    function updatePassiveIncome() {
+      passiveIncome = 0;
+      buildings.forEach(b => passiveIncome += b.income);
+      workers.forEach(w => passiveIncome += w.efficiency);
+      shops.forEach(s => passiveIncome += s.income);
+      passiveIncome = Math.floor(passiveIncome * (1 + passiveUpgradeLevel*0.10)); // 10% per upgrade
+      passiveIncome = Math.floor(passiveIncome * (1 + workersUpgradeLevel*0.20)); // 20% per worker upgrade
+    }
+    function upgradeClick() {
+      if (balance >= clickUpgradeCost) {
+        balance -= clickUpgradeCost;
+        clickUpgradeLevel++;
+        clickPower += 7 + clickUpgradeLevel*2;
+        clickUpgradeCost = Math.floor(clickUpgradeCost*1.55);
+        exp = Math.min(exp + 4, expMax);
+        showNotify('Click power upgraded to $'+clickPower.toLocaleString(), 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade click power!', 'error');
+      }
+    }
+    function upgradePassive() {
+      if (balance >= passiveUpgradeCost) {
+        balance -= passiveUpgradeCost;
+        passiveUpgradeLevel++;
+        passiveUpgradeCost = Math.floor(passiveUpgradeCost*1.9);
+        updatePassiveIncome();
+        exp = Math.min(exp + 8, expMax);
+        showNotify('Passive income upgraded: All buildings +10%!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade passive income!', 'error');
+      }
+    }
+    function upgradeWorkers() {
+      if (balance >= workersUpgradeCost) {
+        balance -= workersUpgradeCost;
+        workersUpgradeLevel++;
+        workersUpgradeCost = Math.floor(workersUpgradeCost*1.9);
+        updatePassiveIncome();
+        exp = Math.min(exp + 8, expMax);
+        showNotify('Workers upgraded: Efficiency +20%!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade workers!', 'error');
+      }
+    }
+    function unlockAFK() {
+      if (afkUnlocked) return;
+      if (balance >= afkUnlockCost) {
+        balance -= afkUnlockCost;
+        afkUnlocked = true;
+        afkMultiplier = 2;
+        exp = Math.min(exp + 10, expMax);
+        showNotify('AFK booster unlocked: Earn 2x offline!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to unlock AFK booster!', 'error');
+      }
+    }
+    function upgradeCasinoLuck() {
+      if (balance >= casinoLuckCost) {
+        balance -= casinoLuckCost;
+        casinoLuckLevel++;
+        casinoLuckCost = Math.floor(casinoLuckCost*2.2);
+        showNotify('Casino luck boosted! Win chances up.', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade casino luck!', 'error');
+      }
+    }
+    function upgradeStockInsights() {
+      if (balance >= stockInsightsCost) {
+        balance -= stockInsightsCost;
+        stockInsightsLevel++;
+        stockInsightsCost = Math.floor(stockInsightsCost*2.1);
+        showNotify('Stock insights upgraded! Volatility and alerts unlocked.', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to upgrade stock insights!', 'error');
+      }
+    }
+    function prestige() {
+      if (level >= 5) {
+        prestigePoints++;
+        balance = 2000;
+        clickPower = 3;
+        passiveIncome = 0;
+        buildings = [];
+        workers = [];
+        shops = [];
+        activities = [];
+        smallItems = [];
+        premium += 10;
+        exp = 0;
+        level = 1;
+        clickUpgradeLevel = 0;
+        clickUpgradeCost = 5000;
+        passiveUpgradeLevel = 0;
+        passiveUpgradeCost = 25000;
+        workersUpgradeLevel = 0;
+        workersUpgradeCost = 40000;
+        afkUnlocked = false;
+        afkMultiplier = 1;
+        casinoLuckLevel = 0;
+        casinoLuckCost = 20000;
+        stockInsightsLevel = 0;
+        stockInsightsCost = 18000;
+        updatePassiveIncome();
+        showNotify('Prestige complete! You gained bonus premium currency and points.', 'success');
+        updateUI();
+      } else {
+        showNotify('You need to reach level 5 to Prestige!', 'error');
+      }
+    }
+    function saveGame() {
+      showNotify('Game saved! (Demo - does not persist between reloads)', 'info');
+    }
+    // Passive income timer (every minute)
+    setInterval(() => {
+      let earned = passiveIncome * afkMultiplier;
+      if (earned > 0) {
+        balance += earned;
+        totalEarned += earned;
+        exp = Math.min(exp + 1, expMax);
+        showNotify('Passive income collected: $'+earned.toLocaleString(), 'info', 1800);
+        updateUI();
+      }
+    }, 60000);
+    // Playtime ticker (every second)
+    setInterval(() => {
+      playtimeSeconds++;
+      updateUI();
+    }, 1000);
+    // Stock ticker (every 6 seconds)
+    setInterval(() => {
+      stocks.forEach(s => {
+        let vol = stockInsightsLevel?Math.max(1,10-stockInsightsLevel):10;
+        let r = Math.floor(Math.random()*vol*100)-Math.floor(vol*50); // -500 to +499 cents
+        let oldPrice = s.price;
+        s.price = Math.max(8, +(s.price + r/100).toFixed(2));
+        s.change = +(s.price - oldPrice).toFixed(2);
+        s.changePct = +(100*s.change/oldPrice).toFixed(1);
+        // Sparkline
+        s.history.push(s.price);
+        if (s.history.length > 30) s.history.shift();
+        let v = Math.floor(Math.random()*3000000)+5000000;
+        s.vol = (v/1000000).toFixed(1)+'M';
+      });
+      updateUI();
+    }, 6000);
+    // Tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.getAttribute('data-tab');
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(`section-${target}`).classList.add('active');
+      });
+    });
+    // Stocks
+    function showStockTab(tab) {
+      stockTab = tab;
+      document.querySelectorAll('.stocks-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelector(`.stocks-tab[data-stocktab="${tab}"]`).classList.add('active');
+      renderStocks();
+    }
+    function renderStocks() {
+      let cards = document.getElementById('stockCards');
+      cards.innerHTML = '';
+      stocks.forEach((s,i) => {
+        if(stockTab==='portfolio' && s.qty==0)return;
+        let spark = drawSparkline(s.history);
+        cards.innerHTML+=`
+        <div class="stock-card ${s.change>0?'up':'down'}">
+          <div class="stock-main">
+            <span class="stock-icon">${s.icon}</span>
+            <span class="stock-ticker">${s.ticker}</span>
+            <span class="stock-sector">${s.sector}</span>
+            <span class="stock-title">${s.name}</span>
+          </div>
+          <span class="stock-price">$${s.price.toLocaleString(undefined,{minimumFractionDigits:2})}</span>
+          <span class="stock-change ${s.change>0?'up':'down'}">
+            ${s.change>0?'+':'-'}$${Math.abs(s.change).toLocaleString(undefined,{minimumFractionDigits:2})} (${s.changePct>0?'+':''}${s.changePct}%)
+          </span>
+          <span class="stock-meta">Vol: ${s.vol} &nbsp;&nbsp; Div: ${s.div}</span>
+          <span class="stock-desc">${s.desc}</span>
+          <div class="buy-row">
+            <input class="stock-qty" type="number" id="stockqty${i}" min="1" value="1">
+            <button class="stock-btn" onclick="buyStock(${i})">Buy</button>
+            <button class="stock-btn" onclick="sellStock(${i})" ${s.qty==0?'disabled':''}>Sell (${s.qty})</button>
+            <span class="stock-balance">Owned: ${s.qty}</span>
+            <span class="sparkline">${spark}</span>
+          </div>
+        </div>`;
+      });
+    }
+    function drawSparkline(history) {
+      let min = Math.min(...history), max = Math.max(...history), diff = max-min||1;
+      let pts = history.map((v,i) => {
+        let x = Math.round(i*3);
+        let y = 28-Math.round((v-min)/diff*24);
+        return [x,y];
+      });
+      let color = pts[0][1]>pts[pts.length-1][1]?'var(--spark-down)':(pts[0][1]<pts[pts.length-1][1]?'var(--spark-up)':'var(--spark-flat)');
+      let path = pts.map(([x,y],i) => (i===0?'M':'L')+x+','+y).join(' ');
+      return `<svg width="90" height="28"><path d="${path}" stroke="${color}" stroke-width="2" fill="none"/></svg>`;
+    }
+    function buyStock(i) {
+      let s = stocks[i];
+      let qty = Math.max(1,parseInt(document.getElementById('stockqty'+i).value)||1);
+      let totalCost = +(s.price*qty).toFixed(2);
+      if (balance >= totalCost) {
+        s.qty += qty;
+        balance -= totalCost;
+        exp = Math.min(exp + 2, expMax);
+        showNotify('Successfully bought '+qty+' shares of '+s.ticker+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money to buy shares of '+s.ticker+'!', 'error');
+      }
+    }
+    function sellStock(i) {
+      let s = stocks[i];
+      let sellQty = Math.min(s.qty,Math.max(1,parseInt(document.getElementById('stockqty'+i).value)||1));
+      if (s.qty >= sellQty) {
+        s.qty -= sellQty;
+        balance += +(s.price*sellQty).toFixed(2);
+        exp = Math.min(exp + 2, expMax);
+        showNotify('Successfully sold '+sellQty+' shares of '+s.ticker+'!', 'success');
+        updateUI();
+      }
+    }
+    // Casino
+    function renderCasino() {
+      let grid = document.getElementById('casinoGamesGrid');
+      grid.innerHTML = '';
+      casinoGames.forEach((g,i) => {
+        let sideContent = g.sideItems.map((item,j)=>
+          `<button class="casino-side-btn" onclick="casinoSideBuy('${item}',${i})">${item}</button>`).join('');
+        let extraInput = '';
+        if (g.key==='roulette') {
+          extraInput = `<select id="casinoSide${i}"><option>Red</option><option>Black</option></select>`;
+        }
+        else if (g.key==='keno') {
+          extraInput = `<input type="number" id="casinoSide${i}" value="1" min="1" max="10" style="width:50px;">`;
+        }
+        else if (g.key==='poker') {
+          extraInput = `<input type="number" id="casinoSide${i}" value="1" min="1" max="13" style="width:50px;">`;
+        }
+        else if (g.key==='blackjack') {
+          extraInput = `<select id="casinoSide${i}"><option>Standard</option><option>Buy Card</option></select>`;
+        }
+        else { extraInput = `<input type="hidden" id="casinoSide${i}" value="">`; }
+        grid.innerHTML += `<div class="casino-game-card" id="casinoGame${i}">
+          <span class="casino-game-title">${g.title}</span>
+          <span class="casino-game-desc">${g.desc}</span>
+          <div class="casino-bet-row">
+            <span>Bet:</span>
+            <input class="casino-bet-inp" id="casinoBet${i}" type="number" min="${g.bet}" value="${g.bet}">
+            ${extraInput}
+            <button class="casino-play-btn" onclick="playCasino(${i})">Play</button>
+          </div>
+          <div class="casino-side-items">${sideContent}</div>
+        </div>`;
+      });
+    }
+    function casinoSideBuy(item, idx) {
+      let cost = 500; // All side items cost $500
+      if (balance >= cost) {
+        balance -= cost;
+        showNotify('Bought '+item+' for $'+cost.toLocaleString()+'!', 'success');
+        updateUI();
+      } else {
+        showNotify('Not enough money for '+item+'!', 'error');
+      }
+    }
+    function playCasino(idx) {
+      let g = casinoGames[idx];
+      let bet = Math.max(g.bet,parseInt(document.getElementById('casinoBet'+idx).value)||g.bet);
+      let sideVal = document.getElementById('casinoSide'+idx)?document.getElementById('casinoSide'+idx).value:'';
+      if (balance < bet) {
+        document.getElementById('casinoResult').textContent = '';
+        showNotify('Not enough money to play '+g.title+'!', 'error');
+        return;
+      }
+      balance -= bet;
+      let result = g.play(bet,sideVal);
+      if (result.win) {
+        balance += result.amount;
+        totalEarned += result.amount;
+        exp = Math.min(exp + 3, expMax);
+        showNotify('Casino win! '+result.message, 'success');
+      } else {
+        showNotify('Casino loss! '+result.message, 'error');
+      }
+      document.getElementById('casinoResult').textContent = result.message;
+      updateUI();
+    }
+    // Notification Panel
+    let notifyTimeout;
+    function showNotify(msg, type, duration=2200) {
+      let panel = document.getElementById('notifyPanel');
+      panel.textContent = msg;
+      panel.className = 'notify-panel '+type;
+      panel.style.display = 'flex';
+      clearTimeout(notifyTimeout);
+      notifyTimeout = setTimeout(()=>{panel.style.display='none';}, duration);
+    }
+    // Initial UI
+    updateUI();
+  </script>
+</body>
+</html>
